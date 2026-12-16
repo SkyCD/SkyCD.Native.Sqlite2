@@ -220,6 +220,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -249,6 +250,20 @@ jobs:
             exit 1
           fi
           dotnet nuget push "$package" --source https://nuget.pkg.github.com/SkyCD/index.json --api-key "$PACKAGE_TOKEN"
+      # NuGet.org keeps every version forever, so only the immutable numbered releases go there and the
+      # mutable 0.1.0-next preview stays on GitHub Packages.
+      - name: Exchange the OIDC token for a short lived NuGet.org key
+        if: needs.build.outputs.version != '0.1.0-next'
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        id: nuget
+        with:
+          user: MekDrop
+      - name: Publish library to NuGet.org
+        if: needs.build.outputs.version != '0.1.0-next'
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+          PACKAGE_VERSION: ${{ needs.build.outputs.version }}
+        run: dotnet nuget push "artifacts/nuget/SkyCD.Native.Sqlite2.${PACKAGE_VERSION}.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
 
   readme:
     if: always() && github.ref == 'refs/heads/main' && needs.required-checks.result == 'success' && (needs.publish.result == 'success' || needs.docs.result == 'success')
