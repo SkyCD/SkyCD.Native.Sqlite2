@@ -128,7 +128,7 @@ The build job runs on ubuntu-latest with `actions/setup-dotnet@v6` installing th
 - Some files are owned by automation. This `README.md` is generated: edit `README.template.md`, and CI opens a bot pull request when the committed copy differs from the generated one, and cuts a numbered tag only when the two match. Versions come from `ReleaseVersion` and the scheduled release check, with `ChangeClassifier` deciding whether a pull request needs the full matrix, so do not hand-write package version numbers.
 - Native and dependency changes must keep `native-source.json`, `native-sbom.json` and the notice file under `src/SkyCD.Native.Sqlite2/native/` truthful, and re-audit [docs/windows-runtime-license-audit.md](docs/windows-runtime-license-audit.md) whenever the compiler or native link configuration changes. New NuGet dependencies must pass the SkyCD license gate: [dependency policy](https://github.com/SkyCD/SkyCD/blob/main/docs/legal/dependency-policy.md).
 
-The managed code is MIT licensed; see [LICENSE](LICENSE).
+The MIT license covers the managed code only.
 
 ## Third-party licenses
 
