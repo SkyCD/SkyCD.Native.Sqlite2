@@ -18,9 +18,19 @@ SQLite 2 and SQLite 3 use incompatible file formats, and the newer engine will n
 
 ## Installation
 
+### From NuGet.org
+
+The package includes the wrapper and the native runtimes, and the library declares no other package, so restore pulls nothing beside it. You do not need the SQLite command-line tool or a compiler. [SkyCD.Native.Sqlite2](https://www.nuget.org/packages/SkyCD.Native.Sqlite2) is on the public gallery, so no source or credential configuration is needed:
+
+```powershell
+dotnet add package SkyCD.Native.Sqlite2
+```
+
+The gallery carries the numbered releases. It does not carry the `0.1.0-next` preview, because a published gallery version is immutable and a later build cannot replace it.
+
 ### From the SkyCD NuGet feed
 
-The package includes the wrapper and the native runtimes, and the library declares no other package, so restore pulls nothing beside it. You do not need the SQLite command-line tool or a compiler. Add the [SkyCD organization registry](https://github.com/orgs/SkyCD/packages/nuget/package/SkyCD.Native.Sqlite2) as a NuGet source named `skycd`, then install:
+The same numbered releases, together with the `0.1.0-next` preview of the latest tested development build, are on the [SkyCD organization registry](https://github.com/orgs/SkyCD/packages/nuget/package/SkyCD.Native.Sqlite2). Add it as a NuGet source named `skycd`, then install:
 
 ```powershell
 dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
