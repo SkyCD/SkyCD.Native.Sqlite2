@@ -91,7 +91,6 @@ jobs:
     needs: [changes, discover]
     permissions:
       contents: read
-      packages: read
     if: needs.changes.outputs.code == 'true' && needs.discover.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -107,10 +106,8 @@ jobs:
           dotnet-version: |
             10.0.x
             ${{ needs.discover.outputs.latest }}
-      - name: Select rolling preview or next numbered release
+      - name: Select preview or next numbered release
         id: version
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: dotnet run --project "$BUILD_TOOL" -c Release -- release-version --output "$GITHUB_OUTPUT" --event "$PUBLICATION_EVENT"
       - name: Install pinned Zig compiler
         run: |
@@ -219,7 +216,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
+      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -231,24 +228,19 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
-      - name: Publish library to SkyCD GitHub Packages
+      - name: Verify the release package
         env:
-          PACKAGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PACKAGE_VERSION: ${{ needs.build.outputs.version }}
-        run: |
-          package="artifacts/nuget/SkyCD.Native.Sqlite2.${PACKAGE_VERSION}.nupkg"
-          dotnet run --project "$BUILD_TOOL" -c Release -- verify-package --package "$package" --version "$PACKAGE_VERSION"
-          if [ "$PACKAGE_VERSION" = '0.1.0-next' ]; then
-            dotnet run --project "$BUILD_TOOL" -c Release --no-build -- delete-preview
-            # Allow the registry a short time to make the deleted preview version reusable.
-            for attempt in 1 2 3; do
-              if dotnet nuget push "$package" --source https://nuget.pkg.github.com/SkyCD/index.json --api-key "$PACKAGE_TOKEN"; then exit 0; fi
-              if [ "$attempt" -lt 3 ]; then sleep 15; fi
-            done
-            exit 1
-          fi
-          dotnet nuget push "$package" --source https://nuget.pkg.github.com/SkyCD/index.json --api-key "$PACKAGE_TOKEN"
+        run: dotnet run --project "$BUILD_TOOL" -c Release -- verify-package --package "artifacts/nuget/SkyCD.Native.Sqlite2.${PACKAGE_VERSION}.nupkg" --version "$PACKAGE_VERSION"
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        id: nuget
+        with:
+          user: MekDrop
+      - name: Publish to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+          PACKAGE_VERSION: ${{ needs.build.outputs.version }}
+        run: dotnet nuget push "artifacts/nuget/SkyCD.Native.Sqlite2.${PACKAGE_VERSION}.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
 
   readme:
     if: always() && github.ref == 'refs/heads/main' && needs.required-checks.result == 'success' && (needs.publish.result == 'success' || needs.docs.result == 'success')
@@ -268,7 +260,7 @@ jobs:
           path: .
       - name: Open a generated README update PR
         env:
-          PACKAGE_VERSION: ${{ needs.build.outputs.version == '0.1.0-next' && format('next-{0}', github.run_id) || needs.build.outputs.version || format('docs-{0}', github.run_id) }}
+          PACKAGE_VERSION: ${{ needs.build.outputs.version || format('docs-{0}', github.run_id) }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |

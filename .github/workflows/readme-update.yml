@@ -60,15 +60,12 @@ jobs:
             test "$PACKAGE_VERSION" = "docs-${PUBLISH_RUN_ID}"
             jq -e '[.jobs[] | select(.name == "docs" or .name == "Required checks") | .conclusion] == ["success", "success"]' <<< "$jobs" > /dev/null
           else
-            if [[ "$PACKAGE_VERSION" == next-* ]]; then test "$PACKAGE_VERSION" = "next-${PUBLISH_RUN_ID}"; fi
             jq -e '[.jobs[] | select(.name == "publish" or .name == "Required checks") | .conclusion] == ["success", "success"]' <<< "$jobs" > /dev/null
           fi
           gh run download "$PUBLISH_RUN_ID" --name generated-readme --dir expected
           if [[ "$PACKAGE_VERSION" != docs-* ]]; then
             gh run download "$PUBLISH_RUN_ID" --name nuget-package --dir package
-            artifact_version="$PACKAGE_VERSION"
-            if [[ "$PACKAGE_VERSION" == next-* ]]; then artifact_version='0.1.0-next'; fi
-            dotnet run --project tools/SkyCD.Native.Sqlite2.Build -c Release -- verify-package --package "package/SkyCD.Native.Sqlite2.${artifact_version}.nupkg" --version "$artifact_version"
+            dotnet run --project tools/SkyCD.Native.Sqlite2.Build -c Release -- verify-package --package "package/SkyCD.Native.Sqlite2.${PACKAGE_VERSION}.nupkg" --version "$PACKAGE_VERSION"
           fi
           gh api "repos/$GH_REPO/contents/README.md?ref=$sha" --jq .content | base64 --decode > actual.md
           cmp expected/README.md actual.md

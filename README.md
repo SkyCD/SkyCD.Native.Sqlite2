@@ -18,24 +18,16 @@ SQLite 2 and SQLite 3 use incompatible file formats, and the newer engine will n
 
 ## Installation
 
-### From the SkyCD NuGet feed
+### From NuGet.org
 
-The package includes the wrapper and the native runtimes, and the library declares no other package, so restore pulls nothing beside it. You do not need the SQLite command-line tool or a compiler. Add the [SkyCD organization registry](https://github.com/orgs/SkyCD/packages/nuget/package/SkyCD.Native.Sqlite2) as a NuGet source named `skycd`, then install:
-
-```powershell
-dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
-dotnet add package SkyCD.Native.Sqlite2 --version 0.1.0-next
+```sh
+dotnet add package SkyCD.Native.Sqlite2
 ```
 
-GitHub Packages requires authentication even for public packages. Supply a classic personal access token with `read:packages` through the NuGet credential provider or an environment variable, and never commit it:
-
-```powershell
-$env:NuGetPackageSourceCredentials_skycd = "Username=YOUR_GITHUB_USERNAME;Password=$env:GITHUB_PACKAGES_TOKEN;ValidAuthenticationTypes=Basic"
-```
-
-Use a numbered release for a fixed version, or `0.1.0-next` for the latest tested development build. The preview is replaced after code changes merge into `main`; clear your local NuGet cache to download an updated copy of the same preview version. Numbered releases are published manually or by the scheduled release check when there are unreleased commits, and every CI build also uploads the `.nupkg` as an Actions artifact.
-
-Use NuGet package source mapping so only `SkyCD.Native.Sqlite2*` goes to `skycd`, while other packages use nuget.org. In GitHub Actions, grant the consuming repository read access under the package's **Manage Actions access**, set `permissions: packages: read`, and use its `GITHUB_TOKEN` as the feed credential. Only the library is published; the build tool is not.
+The package includes the managed wrapper and all five native runtimes. Numbered releases
+are published manually or by the scheduled release check when there are unreleased commits.
+Each tested preview has a unique `-next.<run>.<attempt>` version. To install one, pass its
+exact version with `--version`. GitHub Actions uses NuGet.org Trusted Publishing.
 
 ### From source
 
@@ -107,7 +99,7 @@ dotnet test SkyCD.Native.Sqlite2.slnx -c Release --blame-hang-timeout 60s
 dotnet run --project tools/SkyCD.Native.Sqlite2.Build -c Release --no-build -- smoke-package --version "$PACKAGE_VERSION" --rid "$TEST_RID" --framework "$TEST_FRAMEWORK" --feed artifacts/nuget
 ```
 
-The build job runs on ubuntu-latest with `actions/setup-dotnet@v6` installing the .NET SDK version the workflow pins plus the newest discovered channel, plus Zig 0.15.2 downloaded and checked against a pinned SHA-256. `global.json` selects that SDK with `rollForward: latestMajor`. Tests then run on a matrix of ubuntu-latest, windows-latest, windows-11-arm, macos-15 and macos-15-intel for every stable .NET release in the supported range, two runners at a time, with `fail-fast` off. A separate workflow retries runs that fail for runner-allocation reasons only. A pull request that changes only `README.md`, `README.template.md` or `docs/*.md` is classified as documentation and runs just the README generation step instead of the matrix. `tests/SkyCD.Native.Sqlite2.Tests` is an xUnit project (xunit 2.9.3, Microsoft.NET.Test.Sdk 18.12.0) with 19 test attributes: engine and fixture reads in both byte orders, authorizer denials, identifier validation, cancellation, disposal, hash matching of the bundled libraries, and the build tool's license, README, versioning, publication, classifier and runner-retry logic. `tests/PackageSmoke` is not an xUnit project; CI restores the packed `.nupkg` from the local feed, publishes it for the target RID and framework, and runs it against `cds.db`, so the shipped package is proven on each platform before publication. `verify-package` checks the nuspec version against the release being published, that no source ZIP, `.cs` or `sqlite-source` entry is packed, and that all five RID folders, the transitive targets file and the license notices are present, and the pipeline fails on tracked `*.zip` or `*.ps1` files. `check-licenses` rejects blocked identifiers (GPL/LGPL/AGPL families, SSPL-1.0, CC-BY-NC) and unknown licenses alike, because the policy sets `failOnUnknownLicense`. The library builds one assembly per supported .NET release, the default list is in `src/SkyCD.Native.Sqlite2/SkyCD.Native.Sqlite2.csproj`, and CI widens it through `LibraryTargetFrameworks` as new stable releases appear.
+The build job runs on ubuntu-latest with `actions/setup-dotnet@v6` installing the .NET SDK version the workflow pins plus the newest discovered channel, plus Zig 0.15.2 downloaded and checked against a pinned SHA-256. `global.json` selects that SDK with `rollForward: latestMajor`. Tests then run on a matrix of ubuntu-latest, windows-latest, windows-11-arm, macos-15 and macos-15-intel for every stable .NET release in the supported range, two runners at a time, with `fail-fast` off. A separate workflow retries runs that fail for runner-allocation reasons only. A pull request that changes only `README.md`, `README.template.md` or `docs/*.md` is classified as documentation and runs just the README generation step instead of the matrix. `tests/SkyCD.Native.Sqlite2.Tests` is an xUnit project (xunit 2.9.3, Microsoft.NET.Test.Sdk 18.12.0) covering engine and fixture reads in both byte orders, authorizer denials, identifier validation, cancellation, disposal, hash matching of the bundled libraries, and the build tool's license, README, versioning, publication, classifier and runner-retry logic. `tests/PackageSmoke` is not an xUnit project; CI restores the packed `.nupkg` from the local feed, publishes it for the target RID and framework, and runs it against `cds.db`, so the shipped package is proven on each platform before publication. `verify-package` checks the nuspec version against the release being published, that no source ZIP, `.cs` or `sqlite-source` entry is packed, and that all five RID folders, the transitive targets file and the license notices are present, and the pipeline fails on tracked `*.zip` or `*.ps1` files. `check-licenses` rejects blocked identifiers (GPL/LGPL/AGPL families, SSPL-1.0, CC-BY-NC) and unknown licenses alike, because the policy sets `failOnUnknownLicense`. The library builds one assembly per supported .NET release, the default list is in `src/SkyCD.Native.Sqlite2/SkyCD.Native.Sqlite2.csproj`, and CI widens it through `LibraryTargetFrameworks` as new stable releases appear.
 
 ## Contributing
 
