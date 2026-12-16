@@ -12,7 +12,7 @@
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Native.Sqlite2</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageLicenseExpression>MIT AND blessing</PackageLicenseExpression>
+    <PackageLicenseFile>licenses/NOTICE.txt</PackageLicenseFile>
     <PackageTags>sqlite;sqlite2;native;legacy;read-only</PackageTags>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
   </PropertyGroup>

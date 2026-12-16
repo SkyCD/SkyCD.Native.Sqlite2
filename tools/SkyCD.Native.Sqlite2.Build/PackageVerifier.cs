@@ -20,7 +20,11 @@ internal static class PackageVerifier
         if (entries.Contains("lib/net8.0/SkyCD.Native.Sqlite2.dll"))
         {
             using var nuspec = archive.Entries.Single(e => e.FullName.EndsWith(".nuspec", StringComparison.Ordinal)).Open();
-            var description = XDocument.Load(nuspec).Descendants().Single(e => e.Name.LocalName == "description").Value;
+            var manifest = XDocument.Load(nuspec);
+            var license = manifest.Descendants().SingleOrDefault(e => e.Name.LocalName == "license");
+            if ((string?)license?.Attribute("type") != "file" || license?.Value != "licenses/NOTICE.txt")
+                throw new BuildToolException("package license metadata must reference licenses/NOTICE.txt");
+            var description = manifest.Descendants().Single(e => e.Name.LocalName == "description").Value;
             foreach (var assembly in entries.Where(e => e.StartsWith("lib/net", StringComparison.Ordinal) && e.EndsWith("/SkyCD.Native.Sqlite2.dll", StringComparison.Ordinal)))
                 if (!description.Contains(assembly.Split('/')[1][3..], StringComparison.Ordinal)) throw new BuildToolException("package description omits a supported .NET version");
             if (!description.Contains("Windows ARM64", StringComparison.Ordinal)) throw new BuildToolException("package description omits Windows ARM64");
