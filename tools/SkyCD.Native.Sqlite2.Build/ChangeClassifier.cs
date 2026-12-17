@@ -3,7 +3,7 @@ namespace SkyCD.Native.Sqlite2.Build;
 internal static class ChangeClassifier
 {
     internal static bool IsDocsOnly(IEnumerable<string> paths) => paths.All(path =>
-        path is "README.md" or "README.template.md" ||
+        path is "README.md" or "README.template.md" or "LICENSE" ||
         (path.StartsWith("docs/", StringComparison.Ordinal) && path.EndsWith(".md", StringComparison.OrdinalIgnoreCase)));
 
     internal static async Task Run(string baseCommit, string headCommit, string output)
