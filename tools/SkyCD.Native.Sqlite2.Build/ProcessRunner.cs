@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using SkyCD.Native.Sqlite2.Build.Exceptions;
 
 namespace SkyCD.Native.Sqlite2.Build;
 

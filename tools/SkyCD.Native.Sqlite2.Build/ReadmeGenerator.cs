@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using SkyCD.Native.Sqlite2.Build.Exceptions;
 
 namespace SkyCD.Native.Sqlite2.Build;
 

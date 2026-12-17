@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using System.Xml.Linq;
+using SkyCD.Native.Sqlite2.Build.Exceptions;
 
 namespace SkyCD.Native.Sqlite2.Build;
 

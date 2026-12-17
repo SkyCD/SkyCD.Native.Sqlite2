@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using SkyCD.Native.Sqlite2.Exceptions;
 
 namespace SkyCD.Native.Sqlite2;
 

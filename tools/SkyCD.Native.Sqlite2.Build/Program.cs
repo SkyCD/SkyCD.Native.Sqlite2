@@ -1,4 +1,5 @@
 using SkyCD.Native.Sqlite2.Build;
+using SkyCD.Native.Sqlite2.Build.Exceptions;
 
 try
 {

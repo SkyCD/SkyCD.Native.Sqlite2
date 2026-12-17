@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Text.Json;
 using Xunit;
+using SkyCD.Native.Sqlite2.Exceptions;
 
 namespace SkyCD.Native.Sqlite2.Tests;
 
