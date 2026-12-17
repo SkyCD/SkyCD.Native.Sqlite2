@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using SkyCD.Native.Sqlite2.Build.Exceptions;
 
 namespace SkyCD.Native.Sqlite2.Build;
 

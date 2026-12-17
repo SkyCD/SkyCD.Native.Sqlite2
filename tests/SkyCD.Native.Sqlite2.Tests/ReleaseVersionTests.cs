@@ -1,6 +1,7 @@
 using System;
 using SkyCD.Native.Sqlite2.Build;
 using Xunit;
+using SkyCD.Native.Sqlite2.Build.Exceptions;
 
 namespace SkyCD.Native.Sqlite2.Tests;
 

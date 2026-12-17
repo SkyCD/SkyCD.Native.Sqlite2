@@ -7,6 +7,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Text;
+using SkyCD.Native.Sqlite2.Exceptions;
 
 namespace SkyCD.Native.Sqlite2;
 
