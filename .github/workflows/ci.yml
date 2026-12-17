@@ -218,7 +218,7 @@ jobs:
     needs: [build, test, required-checks]
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
       id-token: write
     steps:
@@ -264,6 +264,25 @@ jobs:
           NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
           PACKAGE_VERSION: ${{ needs.build.outputs.version }}
         run: dotnet nuget push "artifacts/nuget/SkyCD.Native.Sqlite2.${PACKAGE_VERSION}.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+      - name: Tag and release the published version
+        if: needs.build.outputs.version != '0.1.0-next'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PACKAGE_VERSION: ${{ needs.build.outputs.version }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          tag="v${PACKAGE_VERSION}"
+          package="artifacts/nuget/SkyCD.Native.Sqlite2.${PACKAGE_VERSION}.nupkg"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists"
+            exit 0
+          fi
+          if gh api "repos/${GH_REPO}/git/ref/tags/${tag}" >/dev/null 2>&1; then
+            gh release create "$tag" "$package" --title "SkyCD.Native.Sqlite2 ${PACKAGE_VERSION}" --generate-notes
+          else
+            gh release create "$tag" "$package" --target "$TARGET_SHA" --title "SkyCD.Native.Sqlite2 ${PACKAGE_VERSION}" --generate-notes
+          fi
 
   readme:
     if: always() && github.ref == 'refs/heads/main' && needs.required-checks.result == 'success' && (needs.publish.result == 'success' || needs.docs.result == 'success')
@@ -290,10 +309,6 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if git diff --quiet -- README.md; then
-            if [[ "$PACKAGE_VERSION" =~ ^0\.1\.[0-9]+\.[0-9]+$ ]]; then
-              git tag "v${PACKAGE_VERSION}"
-              git push origin "v${PACKAGE_VERSION}"
-            fi
             exit 0
           fi
           branch="automation/readme-${PACKAGE_VERSION}"
