@@ -133,7 +133,7 @@ The build job runs on ubuntu-latest with `actions/setup-dotnet@v6` installing th
 - Commit messages begin with `[<issue-number>]`, for example `[42] Reject truncated master pages earlier`.
 - Pull requests target `main`, start with `Fixes #<issue-number>: <issue title>`, and list the commands you ran from Testing & Quality. Before committing, run `dotnet format SkyCD.Native.Sqlite2.slnx --verify-no-changes`.
 - Some files are owned by automation. This `README.md` is generated: edit `README.template.md`, and CI opens a bot pull request when the committed copy differs from the generated one, and tags each published numbered version `v<version>` with a GitHub release from the publish job. Versions come from `ReleaseVersion` and the scheduled release check, with `ChangeClassifier` deciding whether a pull request needs the full matrix, so do not hand-write package version numbers.
-- Native and dependency changes must keep `native-source.json`, `native-sbom.json` and the notice file under `src/SkyCD.Native.Sqlite2/native/` truthful, and re-audit [docs/windows-runtime-license-audit.md](docs/windows-runtime-license-audit.md) whenever the compiler or native link configuration changes. New NuGet dependencies must pass the SkyCD license gate: [dependency policy](https://github.com/SkyCD/SkyCD/blob/main/docs/legal/dependency-policy.md).
+- Native and dependency changes must keep `native-source.json`, `native-sbom.json` and the notice file under `src/SkyCD.Native.Sqlite2/native/` truthful, and re-audit [docs/windows-runtime-license-audit.md](docs/windows-runtime-license-audit.md) whenever the compiler or native link configuration changes.
 
 The MIT license covers the managed code only.
 
