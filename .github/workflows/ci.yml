@@ -130,7 +130,7 @@ jobs:
           PACKAGE_VERSION: ${{ steps.version.outputs.value }}
           LibraryTargetFrameworks: ${{ needs.discover.outputs.frameworks }}
         run: |
-          dotnet restore SkyCD.Native.Sqlite2.slnx
+          dotnet restore SkyCD.Native.Sqlite2.slnx --use-lock-file
           dotnet format SkyCD.Native.Sqlite2.slnx --verify-no-changes --verbosity minimal
           dotnet build SkyCD.Native.Sqlite2.slnx -c Release --no-restore -warnaserror
           dotnet pack src/SkyCD.Native.Sqlite2 -c Release --no-build -p:PackageVersion="$PACKAGE_VERSION" -o artifacts/nuget
@@ -142,6 +142,17 @@ jobs:
             echo "Source ZIPs and PowerShell helpers must not be tracked."
             exit 1
           fi
+      - name: Scan dependency licenses
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          version: v0.76.2
+          scan-type: fs
+          scan-ref: .
+          scanners: license
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+          trivy-config: trivy.yaml
+          skip-dirs: .host,upstream
       - uses: actions/upload-artifact@v7
         with:
           name: native-assets
