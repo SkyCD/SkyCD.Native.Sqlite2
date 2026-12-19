@@ -64,7 +64,7 @@ dotnet nuget add source artifacts --name sqlite2-local
 
 ## Usage
 
-The whole normal path is one constructor and one method. The public surface is that constructor, `ReadTable`, `Dispose`, and the static `EngineVersion` and `Signature`, so no member takes an SQL statement and a table identifier is checked character by character. A migration tool also distinguishes the two failures:
+The normal path is one constructor and one method. The public surface is that constructor, `ReadTable`, `Dispose`, and the static `EngineVersion` and `Signature`; no member takes an SQL statement, and a table identifier is checked character by character.
 
 ```csharp
 using SkyCD.Native.Sqlite2;
@@ -81,13 +81,15 @@ catch (Sqlite2UnsupportedFormatException ex) { Console.Error.WriteLine($"Storage
 catch (Sqlite2Exception ex) { Console.Error.WriteLine($"Not a readable SQLite 2 catalog: {ex.Message}"); }
 ```
 
-`ReadTable` returns rows with their integer row ID and nullable string values in declared column order. SQLite 2 stores values as text; interpret dates and numbers according to the source application's schema, and note that each row ID is parsed as an invariant-culture integer. INTEGER PRIMARY KEY values are resolved by the native engine. Corruption, a limit breach, a rejected statement or an unreadable identifier raise `Sqlite2Exception`; a missing native library raises `Sqlite2RuntimeUnavailableException`.
-
-Pass a `CancellationToken` to the constructor to cancel copying and subsequent native queries. Always dispose the database; it deletes its snapshot directory, and later queries throw `ObjectDisposedException`. The input stream may be nonseekable; a seekable input is read from its beginning, its position advances, and the caller remains responsible for disposing it. Instances hold native state and no locking, so serialize access to one database.
+- `ReadTable` returns rows with their integer row ID and nullable string values in declared column order. SQLite 2 stores values as text, so interpret dates and numbers according to the source application's schema; each row ID is parsed as an invariant-culture integer, and INTEGER PRIMARY KEY values are resolved by the native engine.
+- Corruption, a limit breach, a rejected statement or an unreadable identifier raise `Sqlite2Exception`; a missing native library raises `Sqlite2RuntimeUnavailableException`.
+- Pass a `CancellationToken` to the constructor to cancel copying and subsequent native queries. Always dispose the database: it deletes its snapshot directory, and later queries throw `ObjectDisposedException`.
+- The input stream may be non-seekable; a seekable input is read from its beginning, its position advances, and the caller remains responsible for disposing it.
+- Instances hold native state and no locking, so serialize access to one database.
 
 ### Platforms and limits
 
-The wrapper supports the .NET versions in the badge above and bundles:
+The wrapper bundles the native library for five runtimes and chooses the matching one at run time from the operating system and process architecture.
 
 | Runtime | Native library | Minimum platform |
 | --- | --- | --- |
@@ -97,7 +99,12 @@ The wrapper supports the .NET versions in the badge above and bundles:
 | osx-x64 | libskycd_sqlite2.dylib | macOS 10.13 |
 | osx-arm64 | libskycd_sqlite2.dylib | macOS 11 |
 
-The runtime identifier is chosen at run time from the operating system and process architecture. NuGet deploys the matching native asset during restore or publish, and the resolver also supports source-build `runtimes` directories. The unique native name lets SQLite 2 coexist with SQLite 3 in one process. Both little- and big-endian SQLite 2 files are covered by tests. The original file is never opened for writing. The engine's integrity check runs before any read. Safety limits are 256 MiB input, 16 MiB decoded records, 128 table columns, one million rows per query, 64 b-tree levels, UTF-8 text, and a native VM operation budget. Only SQLite 2 storage formats 2 through 4 are accepted; encrypted databases and SQLite 3 files are not supported. Stored executable-plugin configuration is ordinary data, not executed commands, and imported application-specific behavior remains the caller's responsibility.
+- NuGet deploys the matching native asset during restore or publish, and the resolver also supports source-build `runtimes` directories.
+- The unique native name lets SQLite 2 coexist with SQLite 3 in one process; both little- and big-endian SQLite 2 files are covered by tests.
+- The original file is never opened for writing, and the engine's integrity check runs before any read.
+- Safety limits are 256 MiB input, 16 MiB decoded records, 128 table columns, one million rows per query, 64 b-tree levels, UTF-8 text, and a native VM operation budget.
+- Only SQLite 2 storage formats 2 through 4 are accepted; encrypted databases and SQLite 3 files are not supported.
+- Stored executable-plugin configuration is ordinary data, not executed commands, and imported application-specific behavior remains the caller's responsibility.
 
 ## Testing & Quality
 
