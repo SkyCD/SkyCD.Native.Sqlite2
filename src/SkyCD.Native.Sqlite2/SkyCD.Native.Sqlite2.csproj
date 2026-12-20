@@ -13,7 +13,7 @@
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Native.Sqlite2</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageLicenseExpression>MIT AND blessing</PackageLicenseExpression>
+    <PackageLicenseFile>PACKAGE-LICENSE.txt</PackageLicenseFile>
     <PackageTags>sqlite;sqlite2;native;legacy;read-only</PackageTags>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
   </PropertyGroup>
@@ -29,6 +29,7 @@
     <None Include="native/NOTICE.txt" Link="sqlite2-NOTICE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Pack="true" PackagePath="licenses/" />
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <None Include="../../LICENSE" Pack="true" PackagePath="licenses/" />
+    <None Include="../../PACKAGE-LICENSE.txt" Pack="true" PackagePath="/" />
     <None Include="buildTransitive/SkyCD.Native.Sqlite2.targets" Pack="true" PackagePath="buildTransitive/" />
     <None Remove="**/*.zip" />
   </ItemGroup>
