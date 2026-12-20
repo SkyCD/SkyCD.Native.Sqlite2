@@ -25,7 +25,8 @@ internal static class PackageVerifier
             foreach (var assembly in entries.Where(e => e.StartsWith("lib/net", StringComparison.Ordinal) && e.EndsWith("/SkyCD.Native.Sqlite2.dll", StringComparison.Ordinal)))
                 if (!description.Contains(assembly.Split('/')[1][3..], StringComparison.Ordinal)) throw new BuildToolException("package description omits a supported .NET version");
             if (!description.Contains("Windows ARM64", StringComparison.Ordinal)) throw new BuildToolException("package description omits Windows ARM64");
-            foreach (var rid in new[] { "win-x64", "win-arm64", "linux-x64", "osx-x64", "osx-arm64" })
+            if (!description.Contains("Linux ARM64", StringComparison.Ordinal)) throw new BuildToolException("package description omits Linux ARM64");
+            foreach (var rid in new[] { "win-x64", "win-arm64", "linux-x64", "linux-arm64", "osx-x64", "osx-arm64" })
                 if (!entries.Any(e => e.StartsWith($"runtimes/{rid}/native/", StringComparison.Ordinal))) throw new BuildToolException($"missing runtime {rid}");
             foreach (var name in new[] { "buildTransitive/SkyCD.Native.Sqlite2.targets", "licenses/NOTICE.txt" })
                 if (!entries.Contains(name)) throw new BuildToolException($"missing package entry {name}");

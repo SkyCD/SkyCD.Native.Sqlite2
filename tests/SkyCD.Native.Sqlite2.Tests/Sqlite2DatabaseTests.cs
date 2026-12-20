@@ -27,7 +27,8 @@ public sealed class Sqlite2DatabaseTests
     public void BundledLibraries_MatchRecordedHashes()
     {
         using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "sqlite2-sha256.json")));
-        Assert.Equal(5, manifest.RootElement.EnumerateObject().Count());
+        Assert.Equal(6, manifest.RootElement.EnumerateObject().Count());
+        Assert.True(manifest.RootElement.TryGetProperty("runtimes/linux-arm64/native/libskycd_sqlite2.so", out _));
         foreach (var entry in manifest.RootElement.EnumerateObject())
         {
             var path = Path.Combine(AppContext.BaseDirectory, entry.Name.Replace('/', Path.DirectorySeparatorChar));
