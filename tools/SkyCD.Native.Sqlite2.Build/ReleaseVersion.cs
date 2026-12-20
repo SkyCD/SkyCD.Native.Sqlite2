@@ -14,10 +14,10 @@ internal static class ReleaseVersion
         if (!Regex.IsMatch(sqliteVersion, @"^\d+\.\d+\.\d+$") ||
             !int.TryParse(sqliteVersion.Replace(".", ""), NumberStyles.None, CultureInfo.InvariantCulture, out var revision) || revision <= 0)
             throw new BuildToolException("SQLite version cannot be represented as an integer revision");
-        var patches = releases.Where(version => !PublicationPolicy.IsPreview(version.Trim().TrimStart('v'))).Select(version => Regex.Match(version.Trim(), @"^v?0\.1\.(\d+)(?:\.\d+|-[0-9A-Za-z.\-]+)?$"))
+        var patches = releases.Where(version => !PublicationPolicy.IsPreview(version.Trim().TrimStart('v'))).Select(version => Regex.Match(version.Trim(), @"^v?0\.2\.(\d+)(?:\.\d+|-[0-9A-Za-z.\-]+)?$"))
             .Where(match => match.Success).Select(match => int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture)).ToArray();
         var patch = patches.Length == 0 ? 0 : checked(patches.Max() + 1);
-        return $"0.1.{patch}.{revision}";
+        return $"0.2.{patch}.{revision}";
     }
 
     internal static async Task Run(string root, string output, string eventName = "workflow_dispatch")
@@ -35,7 +35,7 @@ internal static class ReleaseVersion
         if (sqliteVersion != source.GetProperty("version").GetString() ||
             await ProcessRunner.Run("git", ["-C", submodule, "rev-parse", "HEAD"], true) != source.GetProperty("commit").GetString())
             throw new BuildToolException("SQLite submodule does not match its pinned release metadata");
-        var tags = await ProcessRunner.Run("git", ["tag", "--list", "v0.1.*"], true);
+        var tags = await ProcessRunner.Run("git", ["tag", "--list", "v0.2.*"], true);
         var releases = tags.Split('\n', StringSplitOptions.RemoveEmptyEntries).ToList();
         var token = Environment.GetEnvironmentVariable("GH_TOKEN");
         if (!string.IsNullOrEmpty(token))
