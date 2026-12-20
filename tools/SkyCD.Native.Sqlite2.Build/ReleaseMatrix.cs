@@ -14,7 +14,7 @@ internal static class ReleaseMatrix
             .Select(x => Version.Parse(x.GetProperty("channel-version").GetString()!))
             .Where(x => x.Major >= 8).Order().ToArray();
         if (channels.Length == 0) throw new BuildToolException("no stable .NET releases from version 8 were found");
-        var platforms = new[] { ("ubuntu-latest", "linux-x64"), ("windows-latest", "win-x64"), ("windows-11-arm", "win-arm64"), ("macos-15", "osx-arm64"), ("macos-15-intel", "osx-x64") };
+        var platforms = new[] { ("ubuntu-latest", "linux-x64"), ("ubuntu-24.04-arm", "linux-arm64"), ("windows-latest", "win-x64"), ("windows-11-arm", "win-arm64"), ("macos-15", "osx-arm64"), ("macos-15-intel", "osx-x64") };
         var matrix = channels.SelectMany(channel => platforms.Select(platform => new { os = platform.Item1, rid = platform.Item2, framework = $"net{channel}", sdk = $"{channel}.x" }));
         var frameworks = string.Join(';', channels.Select(x => $"net{x}"));
         var tags = await ProcessRunner.Run("git", ["tag", "--merged", "HEAD", "--list", "v*", "--sort=-creatordate"], true);

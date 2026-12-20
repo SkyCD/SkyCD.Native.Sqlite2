@@ -38,6 +38,7 @@ internal static class NativeBuilder
                     "win-x64" => "x86_64-windows-gnu",
                     "win-arm64" => "aarch64-windows-gnu",
                     "linux-x64" => "x86_64-linux-gnu.2.17",
+                    "linux-arm64" => "aarch64-linux-gnu.2.17",
                     "osx-x64" => "x86_64-macos.10.13",
                     "osx-arm64" => "aarch64-macos.11.0",
                     _ => throw new BuildToolException($"unsupported runtime {rid}")
