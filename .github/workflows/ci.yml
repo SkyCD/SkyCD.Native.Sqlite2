@@ -225,7 +225,7 @@ jobs:
           test "$DISCOVERY" = success && test "$BUILD" = success && test "$TESTS" = success
 
   publish:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.result == 'success' && needs.test.result == 'success' && needs.required-checks.result == 'success' }}
     needs: [build, test, required-checks]
     runs-on: ubuntu-latest
     permissions:
