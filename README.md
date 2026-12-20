@@ -26,30 +26,30 @@ The package includes the wrapper and the native runtimes, and the library declar
 dotnet add package SkyCD.Native.Sqlite2
 ```
 
-The gallery carries the numbered releases. It does not carry the `0.1.0-next` preview, because a published gallery version is immutable and a later build cannot replace it.
+The gallery carries the numbered releases. It does not carry the 0.1.0-next preview, because a published gallery version is immutable and a later build cannot replace it.
 
 ### From the SkyCD NuGet feed
 
-The same numbered releases, together with the `0.1.0-next` preview of the latest tested development build, are on the [SkyCD organization registry](https://github.com/orgs/SkyCD/packages/nuget/package/SkyCD.Native.Sqlite2). Add it as a NuGet source named `skycd`, then install:
+The same numbered releases, together with the 0.1.0-next preview of the latest tested development build, are on the [SkyCD organization registry](https://github.com/orgs/SkyCD/packages/nuget/package/SkyCD.Native.Sqlite2). Add it as a NuGet source named skycd, then install:
 
 ```powershell
 dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
 dotnet add package SkyCD.Native.Sqlite2 --version 0.1.0-next
 ```
 
-GitHub Packages requires authentication even for public packages. Supply a classic personal access token with `read:packages` through the NuGet credential provider or an environment variable, and never commit it:
+GitHub Packages requires authentication even for public packages. Supply a classic personal access token with read:packages through the NuGet credential provider or an environment variable, and never commit it:
 
 ```powershell
 $env:NuGetPackageSourceCredentials_skycd = "Username=YOUR_GITHUB_USERNAME;Password=$env:GITHUB_PACKAGES_TOKEN;ValidAuthenticationTypes=Basic"
 ```
 
-Use a numbered release for a fixed version, or `0.1.0-next` for the latest tested development build. The preview is replaced after code changes merge into `main`; clear your local NuGet cache to download an updated copy of the same preview version. Numbered releases are published manually or by the scheduled release check when there are unreleased commits, and every CI build also uploads the `.nupkg` as an Actions artifact.
+Use a numbered release for a fixed version, or 0.1.0-next for the latest tested development build. The preview is replaced after code changes merge into main; clear your local NuGet cache to download an updated copy of the same preview version. Numbered releases are published manually or by the scheduled release check when there are unreleased commits, and every CI build also uploads the .nupkg as an Actions artifact.
 
-Use NuGet package source mapping so only `SkyCD.Native.Sqlite2*` goes to `skycd`, while other packages use nuget.org. In GitHub Actions, grant the consuming repository read access under the package's **Manage Actions access**, set `permissions: packages: read`, and use its `GITHUB_TOKEN` as the feed credential. Only the library is published; the build tool is not.
+Use NuGet package source mapping so only SkyCD.Native.Sqlite2\* goes to skycd, while other packages use nuget.org. In GitHub Actions, grant the consuming repository read access under the package's **Manage Actions access**, set permissions: packages: read, and use its GITHUB\_TOKEN as the feed credential. Only the library is published; the build tool is not.
 
 ### From source
 
-Building from source also builds the native engines, so it needs the .NET SDK that `global.json` pins, [Zig 0.15.2](https://ziglang.org/download/0.15.2/) (`native-source.json` records it and the build tool stops on a version mismatch), and the upstream SQLite submodule:
+Building from source also builds the native engines, so it needs the .NET SDK that global.json pins, [Zig 0.15.2](https://ziglang.org/download/0.15.2/) (native-source.json records it and the build tool stops on a version mismatch), and the upstream SQLite submodule:
 
 ```sh
 git clone https://github.com/SkyCD/SkyCD.Native.Sqlite2 && cd SkyCD.Native.Sqlite2
@@ -64,7 +64,7 @@ dotnet nuget add source artifacts --name sqlite2-local
 
 ## Usage
 
-The normal path is one constructor and one method. The public surface is that constructor, `ReadTable`, `Dispose`, and the static `EngineVersion` and `Signature`; no member takes an SQL statement, and a table identifier is checked character by character.
+The normal path is one constructor and one method. The public surface is that constructor, ReadTable, Dispose, and the static EngineVersion and Signature; no member takes an SQL statement, and a table identifier is checked character by character.
 
 ```csharp
 using SkyCD.Native.Sqlite2;
@@ -81,9 +81,9 @@ catch (Sqlite2UnsupportedFormatException ex) { Console.Error.WriteLine($"Storage
 catch (Sqlite2Exception ex) { Console.Error.WriteLine($"Not a readable SQLite 2 catalog: {ex.Message}"); }
 ```
 
-- `ReadTable` returns rows with their integer row ID and nullable string values in declared column order. SQLite 2 stores values as text, so interpret dates and numbers according to the source application's schema; each row ID is parsed as an invariant-culture integer, and INTEGER PRIMARY KEY values are resolved by the native engine.
-- Corruption, a limit breach, a rejected statement or an unreadable identifier raise `Sqlite2Exception`; a missing native library raises `Sqlite2RuntimeUnavailableException`.
-- Pass a `CancellationToken` to the constructor to cancel copying and subsequent native queries. Always dispose the database: it deletes its snapshot directory, and later queries throw `ObjectDisposedException`.
+- ReadTable returns rows with their integer row ID and nullable string values in declared column order. SQLite 2 stores values as text, so interpret dates and numbers according to the source application's schema; each row ID is parsed as an invariant-culture integer, and INTEGER PRIMARY KEY values are resolved by the native engine.
+- Corruption, a limit breach, a rejected statement or an unreadable identifier raise Sqlite2Exception; a missing native library raises Sqlite2RuntimeUnavailableException.
+- Pass a CancellationToken to the constructor to cancel copying and subsequent native queries. Always dispose the database: it deletes its snapshot directory, and later queries throw ObjectDisposedException.
 - The input stream may be non-seekable; a seekable input is read from its beginning, its position advances, and the caller remains responsible for disposing it.
 - Instances hold native state and no locking, so serialize access to one database.
 
@@ -99,7 +99,7 @@ The wrapper bundles the native library for five runtimes and chooses the matchin
 | osx-x64 | libskycd_sqlite2.dylib | macOS 10.13 |
 | osx-arm64 | libskycd_sqlite2.dylib | macOS 11 |
 
-- NuGet deploys the matching native asset during restore or publish, and the resolver also supports source-build `runtimes` directories.
+- NuGet deploys the matching native asset during restore or publish, and the resolver also supports source-build runtimes directories.
 - The unique native name lets SQLite 2 coexist with SQLite 3 in one process; both little- and big-endian SQLite 2 files are covered by tests.
 - The original file is never opened for writing, and the engine's integrity check runs before any read.
 - Safety limits are 256 MiB input, 16 MiB decoded records, 128 table columns, one million rows per query, 64 b-tree levels, UTF-8 text, and a native VM operation budget.
@@ -124,16 +124,16 @@ dotnet test SkyCD.Native.Sqlite2.slnx -c Release --blame-hang-timeout 60s
 dotnet run --project tools/SkyCD.Native.Sqlite2.Build -c Release --no-build -- smoke-package --version "$PACKAGE_VERSION" --rid "$TEST_RID" --framework "$TEST_FRAMEWORK" --feed artifacts/nuget
 ```
 
-The build job runs on ubuntu-latest with `actions/setup-dotnet@v6` installing the .NET SDK version the workflow pins plus the newest discovered channel, plus Zig 0.15.2 downloaded and checked against a pinned SHA-256. `global.json` selects that SDK with `rollForward: latestMajor`. Tests then run on a matrix of ubuntu-latest, windows-latest, windows-11-arm, macos-15 and macos-15-intel for every stable .NET release in the supported range, two runners at a time, with `fail-fast` off. A separate workflow retries runs that fail for runner-allocation reasons only. A pull request that changes only `README.md`, `README.template.md`, `LICENSE` or `docs/*.md` is classified as documentation and runs just the README generation step instead of the matrix. `tests/SkyCD.Native.Sqlite2.Tests` is an xUnit project (xunit 2.9.3, Microsoft.NET.Test.Sdk 18.12.0) with 19 test attributes: engine and fixture reads in both byte orders, authorizer denials, identifier validation, cancellation, disposal, hash matching of the bundled libraries, and the build tool's license, README, versioning, publication, classifier and runner-retry logic. `tests/PackageSmoke` is not an xUnit project; CI restores the packed `.nupkg` from the local feed, publishes it for the target RID and framework, and runs it against `cds.db`, so the shipped package is proven on each platform before publication. `verify-package` checks the nuspec version against the release being published, that no source ZIP, `.cs` or `sqlite-source` entry is packed, and that all five RID folders, the transitive targets file and the license notices are present, and the pipeline fails on tracked `*.zip` or `*.ps1` files. `check-licenses` rejects blocked identifiers (GPL/LGPL/AGPL families, SSPL-1.0, CC-BY-NC) and unknown licenses alike, because the policy sets `failOnUnknownLicense`. The library builds one assembly per supported .NET release, the default list is in `src/SkyCD.Native.Sqlite2/SkyCD.Native.Sqlite2.csproj`, and CI widens it through `LibraryTargetFrameworks` as new stable releases appear.
+The build job runs on ubuntu-latest with actions/setup-dotnet@v6 installing the .NET SDK version the workflow pins plus the newest discovered channel, plus Zig 0.15.2 downloaded and checked against a pinned SHA-256. global.json selects that SDK with rollForward: latestMajor. Tests then run on a matrix of ubuntu-latest, windows-latest, windows-11-arm, macos-15 and macos-15-intel for every stable .NET release in the supported range, two runners at a time, with fail-fast off. A separate workflow retries runs that fail for runner-allocation reasons only. A pull request that changes only README.md, README.template.md, LICENSE or docs/\*.md is classified as documentation and runs just the README generation step instead of the matrix. tests/SkyCD.Native.Sqlite2.Tests is an xUnit project (xunit 2.9.3, Microsoft.NET.Test.Sdk 18.12.0) with 19 test attributes: engine and fixture reads in both byte orders, authorizer denials, identifier validation, cancellation, disposal, hash matching of the bundled libraries, and the build tool's license, README, versioning, publication, classifier and runner-retry logic. tests/PackageSmoke is not an xUnit project; CI restores the packed .nupkg from the local feed, publishes it for the target RID and framework, and runs it against cds.db, so the shipped package is proven on each platform before publication. verify-package checks the nuspec version against the release being published, that no source ZIP, .cs or sqlite-source entry is packed, and that all five RID folders, the transitive targets file and the license notices are present, and the pipeline fails on tracked \*.zip or \*.ps1 files. check-licenses rejects blocked identifiers (GPL/LGPL/AGPL families, SSPL-1.0, CC-BY-NC) and unknown licenses alike, because the policy sets failOnUnknownLicense. The library builds one assembly per supported .NET release, the default list is in src/SkyCD.Native.Sqlite2/SkyCD.Native.Sqlite2.csproj, and CI widens it through LibraryTargetFrameworks as new stable releases appear.
 
 ## Contributing
 
 - Report a bug at [issues/new](https://github.com/SkyCD/SkyCD.Native.Sqlite2/issues/new) with the package version, the operating system and architecture, and a minimal repro. For app-level symptoms, file it in [SkyCD/SkyCD](https://github.com/SkyCD/SkyCD) instead.
-- Fix something: open an issue first if none covers it, then branch from `main` as `<issue>-<short-slug>`, one issue per branch.
-- Commit messages begin with `[<issue-number>]`, for example `[42] Reject truncated master pages earlier`.
-- Pull requests target `main`, start with `Fixes #<issue-number>: <issue title>`, and list the commands you ran from Testing & Quality. Before committing, run `dotnet format SkyCD.Native.Sqlite2.slnx --verify-no-changes`.
-- Some files are owned by automation. This `README.md` is generated: edit `README.template.md`, and CI opens a bot pull request when the committed copy differs from the generated one, and tags each published numbered version `v<version>` with a GitHub release from the publish job. Versions come from `ReleaseVersion` and the scheduled release check, with `ChangeClassifier` deciding whether a pull request needs the full matrix, so do not hand-write package version numbers.
-- Native and dependency changes must keep `native-source.json`, `native-sbom.json` and the notice file under `src/SkyCD.Native.Sqlite2/native/` truthful, and re-audit [docs/windows-runtime-license-audit.md](docs/windows-runtime-license-audit.md) whenever the compiler or native link configuration changes.
+- Fix something: open an issue first if none covers it, then branch from main as \<issue\>-\<short-slug\>, one issue per branch.
+- Commit messages begin with \[\<issue-number\>\], for example \[42\] Reject truncated master pages earlier.
+- Pull requests target main, start with Fixes #\<issue-number\>: \<issue title\>, and list the commands you ran from Testing & Quality. Before committing, run dotnet format SkyCD.Native.Sqlite2.slnx --verify-no-changes.
+- Some files are owned by automation. This README.md is generated: edit README.template.md, and CI opens a bot pull request when the committed copy differs from the generated one, and tags each published numbered version v\<version\> with a GitHub release from the publish job. Versions come from ReleaseVersion and the scheduled release check, with ChangeClassifier deciding whether a pull request needs the full matrix, so do not hand-write package version numbers.
+- Native and dependency changes must keep native-source.json, native-sbom.json and the notice file under src/SkyCD.Native.Sqlite2/native/ truthful, and re-audit [docs/windows-runtime-license-audit.md](docs/windows-runtime-license-audit.md) whenever the compiler or native link configuration changes.
 
 The MIT license covers the managed code only.
 
@@ -145,9 +145,9 @@ The MIT license covers the managed code only.
 | [MinGW-w64](https://github.com/mingw-w64/mingw-w64) runtime units | linked into the Windows native build | Public Domain, declared per unit | [mingw-w64/mingw-w64](https://github.com/mingw-w64/mingw-w64) |
 | [Zig](https://ziglang.org/) compiler runtime | linked as Zig's bundled compiler-rt | MIT | [ziglang/zig](https://github.com/ziglang/zig) |
 
-`native-source.json` pins the exact SQLite tag and commit, and `native-sbom.json` records the component versions and
-license ids that `check-licenses` screens against `dependency-license-policy.json`. The package carries the bundled
-notices as `licenses/NOTICE.txt`, an entry `tools/SkyCD.Native.Sqlite2.Build/PackageVerifier.cs` requires, and the packaged smoke program stops if the deployed copy is missing. The [Zig](https://ziglang.org/) toolchain only builds those libraries
+native-source.json pins the exact SQLite tag and commit, and native-sbom.json records the component versions and
+license ids that check-licenses screens against dependency-license-policy.json. The package carries the bundled
+notices as licenses/NOTICE.txt, an entry tools/SkyCD.Native.Sqlite2.Build/PackageVerifier.cs requires, and the packaged smoke program stops if the deployed copy is missing. The [Zig](https://ziglang.org/) toolchain only builds those libraries
 and ships in nothing; [docs/windows-runtime-license-audit.md](docs/windows-runtime-license-audit.md) lists the linked
 MinGW units and records that the two lacking an explicit public-domain declaration are excluded, replaced by this
-project's own MIT `WindowsCrtCompat.c`. Test fixtures are synthetic and relicensed to MIT with the owner's authorization.
+project's own MIT WindowsCrtCompat.c. Test fixtures are synthetic and relicensed to MIT with the owner's authorization.
